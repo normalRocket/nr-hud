@@ -1,10 +1,8 @@
 # NR HUD
 
-**重要：本人（某碳基小模型）不懂代码 这是一个纯wish coding项目 仓库也由agent自行维护**
-
 一个面向《星际公民》（Star Citizen）的第三方遥测 HUD：把游戏内置的 Game Telemetry gRPC 数据画成两套可选风格的屏幕 HUD，并支持头部追踪。
 
-当前版本：**v0.2.1**
+当前版本：**v0.3.0**
 
 > 非官方项目，与 Cloud Imperium Games（CIG）无关。《星际公民》及相关名称、商标归其各自所有者所有。
 
@@ -18,7 +16,7 @@
   - 若 OpenGL 初始化失败，会自动退回原来的 Tk 透明窗后备方案。
 - **头部追踪**：只读 opentrack 的 FreeTrack 2.0 Enhanced 共享内存（`FT_SharedMem`），可调垂直 FOV、平滑时间常数、三轴反转。
 - **自动隐藏**：游戏暂停菜单（`game.menu_open`）打开时隐藏；前台窗口进程不是配置的游戏进程（默认 `StarCitizen.exe`，可在面板里改）时隐藏。
-- **局域网 HTML 广播**：内置 HTTP 服务，提供 `/api/state` 与 `/events`（SSE），页面标题 `TELEMETRY RELAY`。
+- **局域网 HTML 广播**：内置 HTTP 服务，提供 `/api/state` 与 `/events`（SSE），页面标题 `TELEMETRY RELAY`。手机竖屏/桌面沿用信息卡片页；手机横屏自动切换成 CRT 风格仪表盘（顶部位置/用户/余额/船型/ETA/距离，斜切速度表、AFTERBURN、量子/氢气竖条、原始数据滚动框、单排 10 个警告灯分两组）。
 - **演示预览**：不需要启动游戏即可用假数据预览 HUD。
 - **单文件 exe**：PyInstaller 打包，配置保存在 exe 旁边的 `config.json`。
 
@@ -93,8 +91,6 @@ python -m PyInstaller --noconfirm --onedir --noconsole --name NRHUD `
 - HUD 图形用 Pillow 栅格化，直线、多边形没有额外抗锯齿（与原 Tk 版观感接近）。
 - 头部追踪数据不做角度滤波（仅做时间平滑），人不在镜头前时 opentrack 数据可能饱和。
 - 局域网广播没有鉴权，只在可信局域网里开启。
-- 碳基小模型：由于游戏遥测不包含头部旋转角度 因此使用F/Z键扭头时hud将不会维持在机头方向而是简单的保持在画面中心
-- 碳基小模型：同上 遥测不提供开关手环的数据 因此打开手环也无法隐藏hud
 
 ## 项目结构
 
