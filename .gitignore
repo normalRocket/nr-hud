@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 本地配置（可能含遥测口令）
+config.json
+
+# 构建产物与测试输出
+build/
+build_tmp*/
+dist/
+*.spec
+shots/
+
+# 编辑器 / 系统
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
