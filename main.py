@@ -22,6 +22,7 @@ from hud.overlay import OverlayWindow, apply_hud_palette
 from hud.telemetry import Store, TelemetryClient
 
 APP_TITLE = "NR HUD 控制台"
+APP_VERSION = "0.2"
 DEFAULT_CONFIG = {
     "telemetry_target": "127.0.0.1:2942",
     "passphrase": "",
@@ -468,7 +469,8 @@ class App:
 
         foot = tk.Frame(root, bg=BG); foot.pack(fill="x", padx=14, pady=(8, 12))
         self._button(foot, "退出", self.quit).pack(side="right")
-        self._label(foot, "20 Hz · 低占用", fg=DIM, bg=BG, font=("Microsoft YaHei UI", 9)).pack(side="left")
+        self._label(foot, "v%s · 20 Hz · 低占用" % APP_VERSION, fg=DIM, bg=BG,
+                    font=("Microsoft YaHei UI", 9)).pack(side="left")
 
     # ------------------------------------------------------------ actions
     def _apply_conn(self):
