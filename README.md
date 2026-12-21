@@ -44,16 +44,18 @@ py -3.13 -m venv .venv
 .\build.ps1
 ```
 
-或等价命令：
+脚本用 `--onedir` 打包到 `dist\NRHUD\`，再压缩成 `dist\NRHUD-win64.zip`。发布时把整个 zip 发出去，对方解压后运行里面的 `NRHUD.exe` 即可（运行时不需要往 TEMP 解压）。
+
+等价命令：
 
 ```powershell
-python -m PyInstaller --noconfirm --onefile --noconsole --name NRHUD `
-  --distpath "$PWD\dist" --workpath "$PWD\build_tmp_nr" --specpath "$PWD\build_tmp_nr" `
+python -m PyInstaller --noconfirm --onedir --noconsole --name NRHUD `
+  --distpath "$PWD\dist" --workpath "$PWD\build_tmp_onedir" --specpath "$PWD\build_tmp_onedir" `
   --collect-all grpc --collect-all google.protobuf --collect-all glfw --collect-all moderngl `
   --paths "$PWD" "$PWD\main.py"
 ```
 
-产物是 `dist\NRHUD.exe`，把 `config.json` 放在 exe 同目录即可。不要给 `--runtime-tmpdir` 传本机绝对路径——它会被写死进 bootloader，换到别的电脑会报 `failed to create runtime-tmpdir path`；默认解压到系统 TEMP 才可移植。
+产物是 `dist\NRHUD\NRHUD.exe`（旁边有 `_internal` 文件夹），把 `config.json` 放在 exe 同目录即可。不要用 `--onefile` + `--runtime-tmpdir` 的本机绝对路径——它会被写死进 bootloader，换到别的电脑会报错；有些机器的 TEMP 解压也会失败，`--onedir` 没有这些问题。
 
 ## 使用说明
 
