@@ -46,7 +46,7 @@ py -3.13 -m venv .venv
 .\build.ps1
 ```
 
-脚本用 `--onedir` 打包到 `dist\NRHUD\`，压缩成 `dist\NRHUD-win64.zip`，再用系统自带的 `csc.exe` 把 `packaging\launcher.cs` 编译成单文件 `dist\NRHUD.exe`（内嵌上面这个 zip）。发布单文件时发 `dist\NRHUD.exe` 即可：它首次运行会把内容解到 `%LOCALAPPDATA%\NRHUD\app-<版本>`，之后直接启动里面的 `NRHUD.exe`，不依赖 PyInstaller 的临时目录。也可以直接发 zip，解压整个文件夹后运行。
+脚本用 `--onedir` 打包到 `dist\NRHUD\`，压缩成 `dist\NRHUD-win64.zip`，再用系统自带的 `csc.exe` 把 `packaging\launcher.cs` 编译成单文件 `dist\NRHUD.exe`（内嵌上面这个 zip）。发布单文件时发 `dist\NRHUD.exe` 即可：它首次运行会把内容解到 `%LOCALAPPDATA%\NRHUD\app-<版本>`，之后直接启动里面的 `NRHUD.exe`，不依赖 PyInstaller 的临时目录；如果该位置写不进去，就退到 exe 同级的 `NRHUD_data\app-<版本>`。也可以直接发 zip，解压整个文件夹后运行。
 
 等价命令：
 
