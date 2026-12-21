@@ -2,6 +2,8 @@
 
 一个面向《星际公民》（Star Citizen）的第三方遥测 HUD：把游戏内置的 Game Telemetry gRPC 数据画成两套可选风格的屏幕 HUD，并支持头部追踪。
 
+当前版本：**v0.2**
+
 > 非官方项目，与 Cloud Imperium Games（CIG）无关。《星际公民》及相关名称、商标归其各自所有者所有。
 
 ## 特性
@@ -44,7 +46,7 @@ py -3.13 -m venv .venv
 .\build.ps1
 ```
 
-脚本用 `--onedir` 打包到 `dist\NRHUD\`，再压缩成 `dist\NRHUD-win64.zip`。发布时把整个 zip 发出去，对方解压后运行里面的 `NRHUD.exe` 即可（运行时不需要往 TEMP 解压）。
+脚本用 `--onedir` 打包到 `dist\NRHUD\`，压缩成 `dist\NRHUD-win64.zip`，再用系统自带的 `csc.exe` 把 `packaging\launcher.cs` 编译成单文件 `dist\NRHUD.exe`（内嵌上面这个 zip）。发布单文件时发 `dist\NRHUD.exe` 即可：它首次运行会把内容解到 `%LOCALAPPDATA%\NRHUD\app-<版本>`，之后直接启动里面的 `NRHUD.exe`，不依赖 PyInstaller 的临时目录。也可以直接发 zip，解压整个文件夹后运行。
 
 等价命令：
 
@@ -108,6 +110,7 @@ sc/
 preview.py         用 Tk 窗口快速预览一帧 HUD
 selftest_overlay.py 短暂显示透明 HUD 并测 CPU 占用
 build.ps1          PyInstaller 打包脚本
+packaging/launcher.cs  单文件启动器源码（内嵌 onedir 压缩包）
 ```
 
 ## 许可
