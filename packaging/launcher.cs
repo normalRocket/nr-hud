@@ -12,7 +12,7 @@ namespace NRHUDLauncher
     // 退而解到 exe 同级的 NRHUD_data\app-<版本>。
     static class Program
     {
-        const string Version = "0.2.1";
+        const string Version = "0.3.0";
 
         static string Prepare(string root)
         {
