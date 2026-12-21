@@ -37,6 +37,135 @@ INDEX_HTML = r"""<!doctype html>
   ul { margin:2px 0; padding-left:18px; }
   pre { margin:6px 0 0; white-space:pre-wrap; word-break:break-word; font-size:12px; color:#9cc7b0; }
   details summary { cursor:pointer; color:var(--dim); }
+
+  /* ---------- 移动端横屏仪表盘（参考老式 CRT 战舰仪表） ---------- */
+  #dash { display:none; }
+  @media (orientation: landscape) and (max-height: 600px) {
+    html, body { width:100%; height:100%; overflow:hidden; }
+    header, main { display:none !important; }
+    :root {
+      --d-bg:#010a09; --d-line:#37d7c8; --d-cyan:#7ff8ea; --d-bright:#d8fffa;
+      --d-dim:#2d9d95; --d-amber:#ffb347; --d-red:#ff5946; --d-panel:#031a18;
+    }
+    #dash {
+      display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+      gap:.9vh; width:100vw; height:100vh; height:100dvh;
+      padding: max(1.1vh, env(safe-area-inset-top)) max(1.5vw, env(safe-area-inset-right))
+               max(1.1vh, env(safe-area-inset-bottom)) max(1.5vw, env(safe-area-inset-left));
+      color:var(--d-cyan); font-family:Consolas, "Microsoft YaHei UI", "PingFang SC", monospace;
+      background:
+        radial-gradient(ellipse at 32% 42%, rgba(22,140,132,.30), transparent 55%),
+        radial-gradient(ellipse at 85% 20%, rgba(15,90,96,.22), transparent 50%),
+        var(--d-bg);
+      text-shadow:0 0 7px rgba(80,255,235,.35);
+      position:relative; overflow:hidden;
+    }
+    #dash::before {
+      content:""; position:absolute; inset:0; pointer-events:none; z-index:9;
+      background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 1px, transparent 1px 3px);
+      mix-blend-mode:multiply;
+    }
+    .d-top { display:flex; justify-content:space-between; gap:1.2vw; min-width:0;
+             font-size:clamp(10px, 1.95vh, 15px); white-space:nowrap; letter-spacing:.02em;
+             border-bottom:1px solid rgba(55,215,200,.35); padding-bottom:.5vh; }
+    .d-top-group { display:flex; gap:1.6vw; min-width:0; }
+    .d-item { display:flex; align-items:baseline; gap:.35em; min-width:0; }
+    .d-item b { color:var(--d-dim); font-weight:400; }
+    .d-item em { font-style:normal; color:var(--d-bright); overflow:hidden; text-overflow:ellipsis; max-width:17vw; }
+    .d-top-group:last-child .d-item em { color:var(--d-cyan); }
+    .d-main { display:grid; grid-template-columns:minmax(0,1fr) 17vw; gap:1.2vw; min-height:0; }
+    .d-left { display:grid; grid-template-rows:minmax(0,1.55fr) minmax(0,1fr); gap:.9vh; min-width:0; min-height:0; }
+    .d-speed { display:flex; align-items:stretch; gap:1vw; min-height:0; }
+    .d-speed-label { flex:0 0 16%; display:flex; flex-direction:column; justify-content:center;
+                     align-items:flex-start; line-height:1; min-width:0; }
+    .d-big-title { font-size:clamp(28px, 9.6vh, 74px); font-weight:400; color:var(--d-cyan);
+                   letter-spacing:-.04em; line-height:.92; text-shadow:0 0 12px rgba(85,255,238,.55); font-family:"Microsoft YaHei UI","PingFang SC",sans-serif; }
+    .d-unit { margin-top:.7vh; font-size:clamp(11px, 2.2vh, 18px); color:var(--d-dim); letter-spacing:.12em; }
+    .d-mode { margin-top:.9vh; font-size:clamp(10px, 1.8vh, 15px); color:var(--d-bg);
+              background:var(--d-cyan); padding:.15em .55em; letter-spacing:.12em; border-radius:1px;
+              text-shadow:none; font-weight:700; }
+    .d-gauge { flex:1; min-width:0; min-height:0; padding:2px;
+               background:linear-gradient(160deg, #9ffff4 0%, #2bc3b6 45%, #0e5c58 100%);
+               clip-path:polygon(11% 0, 100% 0, 100% 100%, 0 100%, 0 43%);
+               filter:drop-shadow(0 0 7px rgba(80,255,238,.34)); }
+    .d-gauge-in { width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between;
+                  padding:1.4vh 2vw 1.1vh 22%;
+                  background:
+                    linear-gradient(180deg, rgba(7,50,48,.92), rgba(2,18,17,.96) 55%, rgba(4,35,33,.96));
+                  clip-path:polygon(11% 0, 100% 0, 100% 100%, 0 100%, 0 43%);
+                  position:relative; overflow:hidden; }
+    .d-gauge-in::after { content:""; position:absolute; inset:0; pointer-events:none;
+                         background:repeating-linear-gradient(90deg, rgba(127,248,234,.045) 0 1px, transparent 1px 14px); }
+    .d-seg { height:2.3vh; min-height:8px; position:relative; overflow:hidden;
+             background:repeating-linear-gradient(90deg, rgba(35,120,112,.55) 0 calc(8% - 3px), transparent calc(8% - 3px) 8%);
+             border-top:1px solid rgba(127,248,234,.35); border-bottom:1px solid rgba(127,248,234,.35); }
+    .d-seg i { position:absolute; left:0; top:0; bottom:0; width:0%;
+               background:linear-gradient(90deg, #1a8f83, #55eadb 55%, #e6ffff);
+               box-shadow:0 0 12px rgba(100,255,240,.65);
+               -webkit-mask-image:repeating-linear-gradient(90deg, #000 0 calc(8% - 3px), transparent calc(8% - 3px) 8%);
+               mask-image:repeating-linear-gradient(90deg, #000 0 calc(8% - 3px), transparent calc(8% - 3px) 8%);
+               transition:width .12s linear; }
+    .d-readout { flex:1; display:flex; align-items:flex-end; justify-content:flex-end; min-height:0; }
+    #d_speed { font-size:clamp(44px, 13.5vh, 112px); line-height:.88; font-weight:700; color:var(--d-bright);
+               letter-spacing:.015em; font-family:Consolas, "Courier New", monospace;
+               text-shadow:0 0 10px rgba(110,255,240,.75), 0 0 28px rgba(45,215,200,.35); }
+    .d-gauge-foot { display:flex; justify-content:flex-end; font-size:clamp(8px, 1.4vh, 12px);
+                    color:var(--d-dim); letter-spacing:.18em; }
+    .d-lower { display:flex; align-items:stretch; gap:2vw; min-height:0; }
+    .d-burn { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+              min-width:0; border-left:1px solid rgba(55,215,200,.28); border-right:1px solid rgba(55,215,200,.28);
+              padding:0 1vw; position:relative; }
+    #d_burn { font-size:clamp(26px, 8.2vh, 66px); line-height:.95; font-weight:700; color:var(--d-bright);
+              text-shadow:0 0 11px rgba(110,255,240,.7); letter-spacing:.01em; }
+    .d-burn-lbl { font-size:clamp(10px, 2vh, 16px); letter-spacing:.28em; color:var(--d-cyan); margin-top:.3vh; }
+    .d-burn-sub { font-size:clamp(8px, 1.35vh, 12px); color:var(--d-dim); letter-spacing:.08em; margin-top:.45vh;
+                  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+    .d-burn.warn #d_burn { color:var(--d-amber); text-shadow:0 0 12px rgba(255,160,60,.65); }
+    .d-burn.danger #d_burn { color:var(--d-red); text-shadow:0 0 12px rgba(255,80,60,.7); }
+    .d-fuels { flex:1.1; display:flex; justify-content:space-around; align-items:stretch; gap:1.2vw; min-width:0; }
+    .d-fuel { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.35vh; min-width:0; }
+    .d-fuel-name { font-size:clamp(10px, 1.9vh, 15px); color:var(--d-cyan); letter-spacing:.12em; line-height:1; }
+    .d-fuel-bar { position:relative; width:clamp(14px, 2.5vw, 28px); flex:1; min-height:3vh; max-height:9.5vh;
+                  border:1px solid var(--d-line); background:
+                    repeating-linear-gradient(0deg, rgba(55,215,200,.12) 0 2px, transparent 2px 5px), rgba(2,20,18,.9);
+                  box-shadow:0 0 8px rgba(80,255,238,.2) inset; overflow:hidden; }
+    .d-fuel-bar i { position:absolute; left:1px; right:1px; bottom:1px; height:0%;
+                    background:linear-gradient(0deg, #126b63, #43d9ca 60%, #bffff7);
+                    box-shadow:0 0 10px rgba(90,255,240,.55); transition:height .15s linear; }
+    .d-fuel-pct { font-size:clamp(9px, 1.55vh, 13px); color:var(--d-bright); line-height:1; }
+    .d-raw { display:flex; flex-direction:column; min-height:0; min-width:0;
+             background:rgba(3,24,22,.8); border:1px solid rgba(55,215,200,.75);
+             box-shadow:0 0 10px rgba(60,235,220,.14), inset 0 0 14px rgba(60,235,220,.08);
+             clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+    .d-raw-title { padding:.6vh .7vw .3vh; font-size:clamp(10px, 1.8vh, 14px); color:var(--d-cyan);
+                   border-bottom:1px solid rgba(55,215,200,.3); letter-spacing:.06em; white-space:nowrap; }
+    .d-raw-title small { display:block; font-size:.78em; color:var(--d-dim); letter-spacing:.1em; }
+    #d_raw { flex:1; margin:0; padding:.4vh .6vw; overflow-y:auto; overflow-x:hidden;
+             font:clamp(7px, 1.18vh, 10px)/1.35 Consolas, monospace; color:#a9eee3;
+             white-space:pre-wrap; word-break:break-all; text-shadow:none;
+             overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+    #d_raw::-webkit-scrollbar { width:4px; }
+    #d_raw::-webkit-scrollbar-thumb { background:rgba(80,240,225,.5); }
+    .d-lamps { display:flex; align-items:center; gap:1vw; min-width:0; height:5.2vh; min-height:26px; }
+    .d-hatch { flex:1; height:2.6vh; min-width:4vw; opacity:.55;
+               background:repeating-linear-gradient(108deg, transparent 0 5px, var(--d-line) 5px 6.5px);
+               -webkit-mask-image:linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+               mask-image:linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+    .d-lamp-block { display:flex; align-items:center; gap:1vw; flex:0 0 auto; }
+    .d-lamp-title { font-size:clamp(10px, 1.85vh, 15px); color:var(--d-cyan); letter-spacing:.1em; white-space:nowrap; }
+    .d-lamp-groups { display:flex; align-items:center; gap:1.5vw; }
+    .d-lamp-group { display:flex; gap:.42vw; }
+    .d-lamp { display:inline-block; min-width:4.3em; text-align:center; padding:.38vh .55vw;
+              font-size:clamp(9px, 1.65vh, 14px); line-height:1.15; letter-spacing:.04em;
+              border:1px solid currentColor; transform:skewX(-9deg); white-space:nowrap;
+              background:rgba(4,35,33,.7); color:var(--d-dim); }
+    .d-lamp.l-on { color:var(--d-bright); border-color:var(--d-cyan); background:rgba(24,135,126,.55);
+                   box-shadow:0 0 9px rgba(80,255,238,.35); text-shadow:0 0 8px rgba(100,255,240,.55); }
+    .d-lamp.l-amber { color:var(--d-amber); border-color:var(--d-amber); background:rgba(110,65,8,.45); }
+    .d-lamp.l-red { color:var(--d-red); border-color:var(--d-red); background:rgba(105,22,14,.5); }
+    .d-lamp.l-flash { animation:d-blink .72s steps(2, start) infinite; }
+    @keyframes d-blink { 0%, 49% { opacity:1; } 50%, 100% { opacity:.18; } }
+  }
 </style>
 </head>
 <body>
@@ -55,6 +184,72 @@ INDEX_HTML = r"""<!doctype html>
   <section id="sec_game"></section>
   <section class="wide"><details open><summary>原始数据（全部字段）</summary><pre id="raw">等待数据…</pre></details></section>
 </main>
+<div id="dash" aria-hidden="true">
+  <div class="d-top">
+    <div class="d-top-group">
+      <span class="d-item"><b>位置:</b><em id="d_loc">-----</em></span>
+      <span class="d-item"><b>用户:</b><em id="d_user">-----</em></span>
+      <span class="d-item"><b>余额:</b><em id="d_bal">-----</em></span>
+    </div>
+    <div class="d-top-group">
+      <span class="d-item"><b>船型:</b><em id="d_ship">-----</em></span>
+      <span class="d-item"><b>ETA:</b><em id="d_eta">--:--</em></span>
+      <span class="d-item"><b>距离:</b><em id="d_dist">-----</em></span>
+    </div>
+  </div>
+  <div class="d-main">
+    <div class="d-left">
+      <div class="d-speed">
+        <div class="d-speed-label">
+          <span class="d-big-title">速度</span>
+          <span class="d-unit">m/s</span>
+          <span class="d-mode" id="d_mode">SCM</span>
+        </div>
+        <div class="d-gauge">
+          <div class="d-gauge-in">
+            <div class="d-seg"><i id="d_seg_fill"></i></div>
+            <div class="d-readout"><span id="d_speed">--</span></div>
+            <div class="d-gauge-foot">VELOCITY · <span id="d_speed2">--</span> M/S</div>
+          </div>
+        </div>
+      </div>
+      <div class="d-lower">
+        <div class="d-burn" id="d_burn_box">
+          <span id="d_burn">--%</span>
+          <span class="d-burn-lbl">AFTERBURN</span>
+          <span class="d-burn-sub" id="d_burn_sub">--</span>
+        </div>
+        <div class="d-fuels">
+          <div class="d-fuel">
+            <div class="d-fuel-name">量子</div>
+            <div class="d-fuel-bar"><i id="d_qf"></i></div>
+            <div class="d-fuel-pct" id="d_qfp">--%</div>
+          </div>
+          <div class="d-fuel">
+            <div class="d-fuel-name">氢气</div>
+            <div class="d-fuel-bar"><i id="d_hf"></i></div>
+            <div class="d-fuel-pct" id="d_hfp">--%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="d-raw">
+      <div class="d-raw-title">原始数据串<small>滚动显示</small></div>
+      <pre id="d_raw">等待数据…</pre>
+    </div>
+  </div>
+  <div class="d-lamps">
+    <div class="d-hatch"></div>
+    <div class="d-lamp-block">
+      <span class="d-lamp-title">警告灯</span>
+      <div class="d-lamp-groups">
+        <div class="d-lamp-group" id="d_lamp_a"></div>
+        <div class="d-lamp-group" id="d_lamp_b"></div>
+      </div>
+    </div>
+    <div class="d-hatch"></div>
+  </div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s === undefined || s === null ? "" : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -66,6 +261,100 @@ const tail = (s, pre) => String(s === undefined || s === null ? "--" : s).replac
 const setHTML = (id, html) => { const el = $(id); if (el._last !== html) { el.innerHTML = html; el._last = html; } };
 const kv = rows => '<div class="kv">' + rows.map(r => '<div>' + r[0] + '</div><div>' + r[1] + '</div>').join('') + '</div>';
 const badge = (name, on, cls) => '<span class="b ' + (cls || (on ? 'on' : 'off')) + '">' + esc(name) + '</span>';
+const setText = (id, val) => { const el = $(id); const t = String(val); if (el && el.textContent !== t) el.textContent = t; };
+const fmtEta = s => {
+  if (s === undefined || s === null || s === "" || isNaN(Number(s))) return "--:--";
+  let n = Math.max(0, Math.round(Number(s)));
+  return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+};
+const fmtDist = m => {
+  if (m === undefined || m === null || m === "" || isNaN(Number(m))) return "-----";
+  const v = Number(m);
+  return v >= 1000 ? (v / 1000).toFixed(2) + " km" : v.toFixed(0) + " m";
+};
+
+let lastDashRaw = -1e9;
+function renderDash(s) {
+  const connected = !!(s && s.connected && s.data);
+  const d = connected ? s.data : null;
+  if (!d) {
+    ["d_loc","d_user","d_bal","d_ship","d_dist"].forEach(id => setText(id, "-----"));
+    setText("d_eta", "--:--"); setText("d_speed", "--"); setText("d_speed2", "--");
+    setText("d_burn", "--%"); setText("d_burn_sub", "--");
+    setText("d_qfp", "--%"); setText("d_hfp", "--%");
+    $("d_seg_fill").style.width = "0%"; $("d_qf").style.height = "0%"; $("d_hf").style.height = "0%";
+    const now = performance.now();
+    if (now - lastDashRaw > 400) { setText("d_raw", connected ? "等待数据…" : "等待遥测…"); lastDashRaw = now; }
+    return;
+  }
+  const veh = E(d, "vehicle", "state") || {};
+  const fl = veh.flight || {};
+  const ins = fl.instruments || {};
+  const mm = veh.master_mode || {};
+  const qt = veh.quantum_travel || {};
+  const ast = E(d, "actor", "state") || {};
+  const loc = (ast.location || {}).hierarchy || [];
+  setText("d_loc", loc.map(x => x.display_name).filter(Boolean).join(" › ") || "-----");
+  setText("d_user", ast.player_name || "-----");
+  setText("d_bal", ast.uec_balance !== undefined && ast.uec_balance !== null ? Number(ast.uec_balance).toLocaleString() : "-----");
+  setText("d_ship", veh.name || veh.class_name || "-----");
+  setText("d_eta", fmtEta(qt.eta_seconds));
+  setText("d_dist", fmtDist(qt.remaining_distance_m));
+
+  const sp = ins.speed;
+  setText("d_speed", (sp === undefined || sp === null) ? "--" : String(Math.round(Number(sp))));
+  setText("d_speed2", (sp === undefined || sp === null) ? "--" : Number(sp).toFixed(1));
+  const modeRaw = String(mm.mode || "");
+  const mode = modeRaw.indexOf("NAVIGATION") >= 0 ? "NAV" : (modeRaw.indexOf("STEALTH") >= 0 ? "STEALTH" : "SCM");
+  setText("d_mode", mode);
+  const spFull = mode === "NAV" ? 1500 : 500;
+  const frac = Math.max(0, Math.min(1, (Number(sp) || 0) / spFull));
+  $("d_seg_fill").style.width = (frac * 100).toFixed(1) + "%";
+
+  const bo = ins.boost || {};
+  const res = (bo.reserves === undefined || bo.reserves === null) ? null : Number(bo.reserves);
+  setText("d_burn", res === null ? "--%" : Math.round(res * 100) + "%");
+  const eng = !!bo.engaged;
+  setText("d_burn_sub", (eng ? "输出 " : "待命 ") + pct(bo.output) + (bo.critical ? " · 临界" : ""));
+  const bb = $("d_burn_box");
+  bb.classList.toggle("danger", !!bo.critical);
+  bb.classList.toggle("warn", eng && !bo.critical);
+
+  const qf = ins.quantum_fuel;
+  const hf = ins.hydrogen_fuel;
+  const qFrac = (qf === undefined || qf === null) ? 0 : Math.max(0, Math.min(1, Number(qf)));
+  const hFrac = (hf === undefined || hf === null) ? 0 : Math.max(0, Math.min(1, Number(hf)));
+  $("d_qf").style.height = (qFrac * 100).toFixed(1) + "%";
+  $("d_hf").style.height = (hFrac * 100).toFixed(1) + "%";
+  setText("d_qfp", (qf === undefined || qf === null) ? "--%" : Math.round(qFrac * 100) + "%");
+  setText("d_hfp", (hf === undefined || hf === null) ? "--%" : Math.round(hFrac * 100) + "%");
+
+  const ann = veh.annunciators || {};
+  const lampNames = ["动力","武器","推进","护盾","冷却","量子","雷达","近距","击中","导弹"];
+  const lampKeys = ["pwr","wpn","thr","shld","cool","qdrv","radr","prox","hit","misl"];
+  let la = "", lb = "";
+  for (let i = 0; i < 10; i++) {
+    const st = tail(ann[lampKeys[i]], "ANNUNCIATOR_STATE_");
+    let cls = "l-off";
+    if (st === "NOMINAL") cls = "l-on";
+    else if (st === "MINOR_ON") cls = "l-amber";
+    else if (st === "MINOR_FLASHING") cls = "l-amber l-flash";
+    else if (st === "MAJOR_ON") cls = "l-red";
+    else if (st === "MAJOR_FLASHING") cls = "l-red l-flash";
+    const cell = '<span class="d-lamp ' + cls + '">' + lampNames[i] + '</span>';
+    if (i < 5) la += cell; else lb += cell;
+  }
+  setHTML("d_lamp_a", la); setHTML("d_lamp_b", lb);
+
+  const now = performance.now();
+  if (now - lastDashRaw > 260) {
+    const rawEl = $("d_raw");
+    const st = rawEl.scrollTop;
+    rawEl.textContent = JSON.stringify(d);
+    rawEl.scrollTop = st;
+    lastDashRaw = now;
+  }
+}
 
 function flag(name, av) {
   if (!av) return badge(name, false, 'off');
@@ -84,6 +373,7 @@ function render(s) {
   el.className = 'pill ' + (connected ? 'ok' : 'bad');
   $('st_meta').textContent = connected ? ('帧 ' + s.seq + ' · ' + (s.rate ? s.rate.toFixed(1) : '--') + ' Hz · ' + new Date(s.received_at * 1000).toLocaleTimeString()) : '--';
   $('st_url').textContent = location.origin;
+  renderDash(s);
   if (!connected || !s.data) { return; }
   const d = s.data;
   const veh = E(d, 'vehicle', 'state') || {};
