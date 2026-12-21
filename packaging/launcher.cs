@@ -12,7 +12,7 @@ namespace NRHUDLauncher
     // 退而解到 exe 同级的 NRHUD_data\app-<版本>。
     static class Program
     {
-        const string Version = "0.3.0";
+        const string Version = "0.3.11";
 
         static string Prepare(string root)
         {
@@ -90,6 +90,37 @@ namespace NRHUDLauncher
                     try
                     {
                         string exe = Prepare(root);
+                        // 配置：启动器旁边有 config.json 就用它（便携/测试）；
+                        // 否则用 root\config.json（跨版本保留；第一次从旧 app-* 目录迁过来）
+                        string launcherCfg = Path.Combine(exeDir, "config.json");
+                        string cfgPath;
+                        if (File.Exists(launcherCfg))
+                        {
+                            cfgPath = launcherCfg;
+                        }
+                        else
+                        {
+                            string stableCfg = Path.Combine(root, "config.json");
+                            if (!File.Exists(stableCfg))
+                            {
+                                try
+                                {
+                                    string best = null;
+                                    DateTime bestT = DateTime.MinValue;
+                                    foreach (string f in Directory.GetFiles(root, "config.json", SearchOption.AllDirectories))
+                                    {
+                                        if (string.Equals(Path.GetFullPath(f), Path.GetFullPath(stableCfg), StringComparison.OrdinalIgnoreCase))
+                                            continue;
+                                        DateTime t = File.GetLastWriteTimeUtc(f);
+                                        if (t > bestT) { bestT = t; best = f; }
+                                    }
+                                    if (best != null) File.Copy(best, stableCfg, false);
+                                }
+                                catch { }
+                            }
+                            cfgPath = stableCfg;
+                        }
+                        Environment.SetEnvironmentVariable("NRHUD_CONFIG", cfgPath);
                         Process.Start(new ProcessStartInfo
                         {
                             FileName = exe,

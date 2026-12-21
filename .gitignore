@@ -15,6 +15,7 @@ dist/
 dist_*/
 *.spec
 shots/
+hud/assets/*.otf
 
 # 编辑器 / 系统
 .vs/

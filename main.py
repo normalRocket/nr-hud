@@ -15,14 +15,14 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from hud.demo import make_demo
-from hud.foreground import foreground_process_name, normalize_process_name, process_matches
+from hud.foreground import foreground_process_name, foreground_window_title, normalize_process_name, process_matches
 from hud.headtrack import FreeTrackReader, head_to_hud_transform
 from hud.http_server import BroadcastServer, lan_addresses
 from hud.overlay import OverlayWindow, apply_hud_palette
 from hud.telemetry import Store, TelemetryClient
 
 APP_TITLE = "NR HUD 控制台"
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.3.11"
 DEFAULT_CONFIG = {
     "telemetry_target": "127.0.0.1:2942",
     "passphrase": "",
@@ -78,6 +78,12 @@ def app_dir() -> Path:
 
 
 def config_path() -> Path:
+    env = os.environ.get("NRHUD_CONFIG")
+    if env:
+        try:
+            return Path(env).expanduser()
+        except Exception:
+            pass
     return app_dir() / "config.json"
 
 
@@ -673,7 +679,7 @@ class App:
             self.lbl_http_url.configure(text="")
             return
         try:
-            srv = BroadcastServer(self.store, port=port)
+            srv = BroadcastServer(self.store, port=port, color_provider=self._active_color)
             srv.start()
             time.sleep(0.05)
             self.http = srv
@@ -855,7 +861,9 @@ class App:
                 if loco == "ACTOR_LOCOMOTION_STATE_SEATED" and role == "ACTOR_CREW_ROLE_PILOT" and data.get("vehicle"):
                     menu_open = bool((data.get("game") or {}).get("menu_open", False))
                     fg_name = foreground_process_name()
-                    fg_ok = process_matches(fg_name, self._game_process)
+                    fg_title = foreground_window_title()
+                    own_window = fg_name.lower().startswith("nrhud") or fg_title.startswith("NR HUD")
+                    fg_ok = process_matches(fg_name, self._game_process) or own_window
                     if not fg_ok:
                         self.overlay.hide()
                         hud_text = "HUD：已启用 · 前台是 %s（不是 %s），隐藏" % (fg_name or "未知", self._game_process)

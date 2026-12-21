@@ -3,11 +3,31 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import webui
+
+
+def _font_file():
+    """找到仪表盘字体：源码、onedir/PyInstaller _MEIPASS、exe 旁 _internal 都试一下。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = [os.path.join(here, "assets", "font.otf")]
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        cands.append(os.path.join(meipass, "hud", "assets", "font.otf"))
+    try:
+        exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+        cands.append(os.path.join(exe_dir, "_internal", "hud", "assets", "font.otf"))
+    except Exception:
+        pass
+    for fp in cands:
+        if os.path.exists(fp):
+            return fp
+    return cands[0]
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -33,8 +53,27 @@ class _Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             self._send(200, "text/html; charset=utf-8", webui.INDEX_HTML.encode("utf-8"))
             return
+        if path == "/font.otf":
+            try:
+                fp = _font_file()
+                with open(fp, "rb") as fh:
+                    data = fh.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "font/otf")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.end_headers()
+                try:
+                    self.wfile.write(data)
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    pass
+            except OSError:
+                self._send(404, "text/plain; charset=utf-8", b"font not found")
+            return
         if path == "/api/state":
-            body = json.dumps(store.snapshot(), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            snap = dict(store.snapshot())
+            snap["theme"] = self.server.get_color()
+            body = json.dumps(snap, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
             self._send(200, "application/json; charset=utf-8", body)
             return
         if path == "/events":
@@ -55,7 +94,9 @@ class _Handler(BaseHTTPRequestHandler):
                         self.wfile.flush()
                         continue
                     version = v
-                    payload = json.dumps(snap, ensure_ascii=False, separators=(",", ":"))
+                    out_snap = dict(snap)
+                    out_snap["theme"] = self.server.get_color()
+                    payload = json.dumps(out_snap, ensure_ascii=False, separators=(",", ":"))
                     self.wfile.write(("data: " + payload + "\n\n").encode("utf-8"))
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError, ValueError):
@@ -77,13 +118,32 @@ class _QuietServer(ThreadingHTTPServer):
         super().handle_error(request, client_address)
 
 
+def _norm_theme(c):
+    if isinstance(c, str) and len(c.strip()) == 7 and c.strip().startswith("#"):
+        try:
+            int(c.strip()[1:], 16)
+            return c.strip().lower()
+        except ValueError:
+            pass
+    return "#4dff95"
+
+
 class BroadcastServer:
-    def __init__(self, store, port: int = 8765, host: str = "0.0.0.0"):
+    def __init__(self, store, port: int = 8765, host: str = "0.0.0.0", color_provider=None):
         self.store = store
         self.port = int(port)
         self.host = host
+        self.color_provider = color_provider
         self._httpd = None
         self._thread = None
+
+    def get_color(self):
+        try:
+            if self.color_provider is not None:
+                return _norm_theme(self.color_provider())
+        except Exception:
+            pass
+        return "#4dff95"
 
     def start(self):
         if self._httpd is not None:
@@ -91,6 +151,7 @@ class BroadcastServer:
         httpd = _QuietServer((self.host, self.port), _Handler)
         httpd.daemon_threads = True
         httpd.store = self.store
+        httpd.get_color = self.get_color
         httpd.running = True
         httpd.stop_event = threading.Event()
         self._httpd = httpd

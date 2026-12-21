@@ -33,6 +33,7 @@ class Store:
     # -- writers -----------------------------------------------------------
     def set_connecting(self, target: str):
         with self._cond:
+            self._version += 1
             self._snapshot["connected"] = False
             self._snapshot["connecting"] = True
             self._snapshot["error"] = ""
@@ -40,6 +41,7 @@ class Store:
 
     def set_error(self, msg: str):
         with self._cond:
+            self._version += 1
             self._snapshot["connected"] = False
             self._snapshot["connecting"] = False
             self._snapshot["error"] = msg

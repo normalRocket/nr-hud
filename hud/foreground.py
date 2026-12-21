@@ -50,6 +50,20 @@ def foreground_process_name(hwnd=None) -> str:
         return ""
 
 
+def foreground_window_title(hwnd=None) -> str:
+    """当前前台窗口标题；拿不到返回空串。"""
+    try:
+        if hwnd is None:
+            hwnd = _user32.GetForegroundWindow()
+        if not hwnd:
+            return ""
+        buf = ctypes.create_unicode_buffer(512)
+        _user32.GetWindowTextW(hwnd, buf, 512)
+        return buf.value
+    except Exception:
+        return ""
+
+
 def normalize_process_name(value) -> str:
     """'\"C:\\game\\StarCitizen.exe\"' -> 'StarCitizen.exe'。"""
     s = str(value or "").strip().strip('"').strip("'")
