@@ -1,5 +1,7 @@
 # NR HUD
 
+**重要：作者不懂代码 这是一个纯wish coding项目 仓库也由agent自行维护**
+
 一个面向《星际公民》（Star Citizen）的第三方遥测 HUD：把游戏内置的 Game Telemetry gRPC 数据画成两套可选风格的屏幕 HUD，并支持头部追踪。
 
 当前版本：**v0.2.1**
