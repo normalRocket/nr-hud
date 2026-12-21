@@ -12,6 +12,7 @@ config.json
 build/
 build_tmp*/
 dist/
+dist_*/
 *.spec
 shots/
 
