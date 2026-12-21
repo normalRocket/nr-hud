@@ -1,6 +1,6 @@
 # NR HUD
 
-**重要：作者不懂代码 这是一个纯wish coding项目 仓库也由agent自行维护**
+**重要：本人（某碳基小模型）不懂代码 这是一个纯wish coding项目 仓库也由agent自行维护**
 
 一个面向《星际公民》（Star Citizen）的第三方遥测 HUD：把游戏内置的 Game Telemetry gRPC 数据画成两套可选风格的屏幕 HUD，并支持头部追踪。
 
@@ -93,6 +93,8 @@ python -m PyInstaller --noconfirm --onedir --noconsole --name NRHUD `
 - HUD 图形用 Pillow 栅格化，直线、多边形没有额外抗锯齿（与原 Tk 版观感接近）。
 - 头部追踪数据不做角度滤波（仅做时间平滑），人不在镜头前时 opentrack 数据可能饱和。
 - 局域网广播没有鉴权，只在可信局域网里开启。
+- 碳基小模型：由于游戏遥测不包含头部旋转角度 因此使用F/Z键扭头时hud将不会维持在机头方向而是简单的保持在画面中心
+- 碳基小模型：同上 遥测不提供开关手环的数据 因此打开手环也无法隐藏hud
 
 ## 项目结构
 
