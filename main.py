@@ -22,7 +22,7 @@ from hud.overlay import OverlayWindow, apply_hud_palette
 from hud.telemetry import Store, TelemetryClient
 
 APP_TITLE = "NR HUD 控制台"
-APP_VERSION = "0.2.1"
+APP_VERSION = "0.3.0"
 DEFAULT_CONFIG = {
     "telemetry_target": "127.0.0.1:2942",
     "passphrase": "",
