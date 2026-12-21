@@ -522,26 +522,23 @@ class HudRenderer:
             self._hdg_labels.append(key)
             self._group_members["atmo"].append(iid)
 
-        # ---- 10 个告警灯：两排 每排 5 个 ----
+        # ---- 10 个告警灯：左列 5 个、右列 5 个，竖排无框，只显示亮着的字 ----
         self.lamp_names = ("动力", "武器", "推进", "护盾", "冷却", "量子", "雷达", "近距", "击中", "导弹")
-        cell_w, gap_x, row_h, gap_y = 54.0, 8.0, 34.0, 8.0
-        total_w = 5 * cell_w + 4 * gap_x
-        x0 = 585.0 - total_w / 2.0
-        row1_y = 623.0
-        bw_lamp = max(1, int(round(1.5 * self.k)))
+        self._lamp_rects = []
+        self.lamp_col_left_x = -120.0
+        self.lamp_col_right_x = 1342.0
+        self.lamp_rows_y = (130.0, 230.0, 330.0, 430.0, 530.0)
+        # 灯挪到了设计画布 0..1200 之外，栅格化时左右各多留一段
+        self.extra_pad_x_design = 190.0
         for idx in range(10):
-            row, col = divmod(idx, 5)
-            xx = x0 + col * (cell_w + gap_x)
-            yy = row1_y + row * (row_h + gap_y)
-            flat = []
-            for px, py in ((xx, yy), (xx + cell_w, yy), (xx + cell_w, yy + row_h), (xx, yy + row_h)):
-                flat.extend(self._pt(px, py))
-            r = self.c.create_polygon(*flat, outline=MID, fill="", width=bw_lamp)
-            tx, ty = self._pt(xx + cell_w / 2.0, yy + row_h / 2.0)
+            col, row = divmod(idx, 5)
+            xx = self.lamp_col_left_x if col == 0 else self.lamp_col_right_x
+            yy = self.lamp_rows_y[row]
+            tx, ty = self._pt(xx, yy)
             t = self.c.create_text(tx, ty,
-                                   text=self.lamp_names[idx], fill=BRIGHT, font=self._font(22),
+                                   text=self.lamp_names[idx], fill=BRIGHT, font=self._font(28),
                                    anchor="center")
-            self._lamp_rects.append(r)
+            self.c.itemconfigure(t, state="hidden")
             self._lamp_texts.append(t)
 
         self._set_group("scm", True)
@@ -760,32 +757,29 @@ class HudRenderer:
         for i, k in enumerate(keys):
             raw = ann.get(k, "")
             st = raw.replace("ANNUNCIATOR_STATE_", "") if isinstance(raw, str) else ""
-            border, color, fill = DIM, DIM, ""
+            show = True
+            color = BRIGHT
             if st == "NOMINAL":
-                border, color = MID, BRIGHT
-            elif st == "OFF":
-                border, color = FAINT, DIM
+                color = BRIGHT
             elif st == "MINOR_ON":
-                border, color = AMBER, AMBER
+                color = AMBER
             elif st == "MINOR_FLASHING":
-                border, color = (AMBER, AMBER) if blink_on else (AMBER_DIM, AMBER_DIM)
+                color = AMBER
+                show = blink_on
             elif st == "MAJOR_ON":
-                border, color, fill = RED, RED, "#2a0808"
+                color = RED
             elif st == "MAJOR_FLASHING":
-                if blink_on:
-                    border, color, fill = RED, RED, "#2a0808"
-                else:
-                    border, color = RED_DIM, RED_DIM
-            r = self._lamp_rects[i]
+                color = RED
+                show = blink_on
+            else:
+                # OFF 或未知状态：灯灭不显示字
+                show = False
             t = self._lamp_texts[i]
-            ck_r = ("lamp_r", i)
             ck_t = ("lamp_t", i)
-            if self._cache.get(ck_r) != (border, fill):
-                self.c.itemconfigure(r, outline=border, fill=fill)
-                self._cache[ck_r] = (border, fill)
-            if self._cache.get(ck_t) != color:
-                self.c.itemconfigure(t, fill=color)
-                self._cache[ck_t] = color
+            want = (show, color)
+            if self._cache.get(ck_t) != want:
+                self.c.itemconfigure(t, state=("normal" if show else "hidden"), fill=color)
+                self._cache[ck_t] = want
 
 
 class LegacyHudRenderer(HudRenderer):
@@ -1444,9 +1438,10 @@ class GpuOverlayWindow:
     def _render_content(self):
         r = self.renderer
         pad = 32
-        left = int(math.floor(r.ox - pad))
+        extra_px = int(math.ceil(float(getattr(r, "extra_pad_x_design", 0.0)) * r.k))
+        left = int(math.floor(r.ox - pad - extra_px))
         top = int(math.floor(r.oy - pad))
-        right = int(math.ceil(r.ox + r.design_w * r.k + pad))
+        right = int(math.ceil(r.ox + r.design_w * r.k + pad + extra_px))
         bottom = int(math.ceil(r.oy + r.design_h * r.k + pad))
         w = max(8, right - left)
         h = max(8, bottom - top)
