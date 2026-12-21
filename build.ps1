@@ -10,5 +10,18 @@ python -m PyInstaller --noconfirm --onedir --noconsole --name NRHUD `
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Copy-Item "$root\README.md","$root\LICENSE","$root\config.example.json" "$root\dist\NRHUD\" -Force
 Compress-Archive -Path "$root\dist\NRHUD" -DestinationPath "$root\dist\NRHUD-win64.zip" -Force
-Write-Host "Built: $root\dist\NRHUD\NRHUD.exe"
-Write-Host "Zip:   $root\dist\NRHUD-win64.zip"
+
+# 单文件发布：小启动器内嵌上面的 zip，首次运行解到 %LOCALAPPDATA%\NRHUD\app-<版本>
+$csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+if (Test-Path $csc) {
+  & $csc /nologo /target:winexe /optimize+ /out:"$root\dist\NRHUD.exe" `
+    /resource:"$root\dist\NRHUD-win64.zip",NRHUD.payload.zip `
+    /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll `
+    /reference:System.IO.Compression.FileSystem.dll "$root\packaging\launcher.cs"
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  Write-Host "Single exe: $root\dist\NRHUD.exe"
+} else {
+  Write-Warning "csc.exe not found; skipped single-file launcher"
+}
+Write-Host "Folder: $root\dist\NRHUD\NRHUD.exe"
+Write-Host "Zip:    $root\dist\NRHUD-win64.zip"
